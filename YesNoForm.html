@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Brain Test</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  text-align:center;
+  background: linear-gradient(-45deg, #4CAF50, #2196F3, #66bb6a, #42a5f5);
+  background-size: 400% 400%;
+  animation: gradientMove 10s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+
+/* Page Card */
+.page {
+  display:none;
+  padding:20px;
+  max-width:600px;
+  margin:auto;
+  background:white;
+  border-radius:15px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.1);
+  animation: fadeIn 0.5s ease;
+}
+
+.active { display:block; }
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* Title animation */
+h1, h2 {
+  animation: fadeInDown 0.8s ease;
+}
+
+@keyframes fadeInDown {
+  from { opacity:0; transform:translateY(-30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* Buttons */
+button {
+  padding:10px 20px;
+  margin-top:20px;
+  background:#4CAF50;
+  color:white;
+  border:none;
+  cursor:pointer;
+  border-radius:8px;
+  box-shadow:0 4px 15px rgba(76,175,80,0.4);
+  transition:0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+/* Option cards */
+.option-card {
+  background:white;
+  margin:15px auto;
+  padding:15px;
+  width:70%;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.option-card:hover {
+  transform: scale(1.05);
+  background:#e8f5e9;
+}
+
+.selected {
+  border:3px solid #4CAF50;
+  background:#c8e6c9;
+}
+
+/* Progress bar */
+.progress-container {
+  width:80%;
+  background:#ccc;
+  border-radius:20px;
+  margin:20px auto;
+}
+
+.progress-bar {
+  height:10px;
+  width:0%;
+  background:#4CAF50;
+  border-radius:20px;
+}
+
+.progress-text {
+  font-weight:bold;
+}
+
+/* Result */
+#finalResult {
+  font-size:24px;
+  animation: popIn 0.6s ease;
+}
+
+@keyframes popIn {
+  from { transform:scale(0); }
+  to { transform:scale(1); }
+}
+
+#chart {
+  width:200px;
+  margin:auto;
+}
+</style>
+</head>
+
+<body>
+  <h1>Right and Left Brain Questionaire
+उजवा मेंदू - डावा मेंदू प्रश्नावली</h1>
+<h3> खालील प्रसंगात तुम्ही कसे वागाल? ते निवडा. सर्व प्रश्न सोडवा.<br>
+How will you behave in the following situations? Choose that. Solve all questions.
+ </h3>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+<h1>Right & Left Brain Test</h1>
+<p>This test will help you understand your brain dominance.</p>
+<button onclick="nextPage(2)">Next</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+<h2>Enter Your Name</h2>
+<input type="text" id="username" placeholder="Enter your name">
+<br>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+<h2 id="qTitle"></h2>
+
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+<div class="progress-text" id="progressText"></div>
+
+<div class="question-box">
+<p>Choose one option:</p>
+
+<div class="option-card" onclick="selectOption('A')" id="cardA">
+  <span id="optA"></span>
+</div>
+
+<div class="option-card" onclick="selectOption('B')" id="cardB">
+  <span id="optB"></span>
+</div>
+</div>
+
+<button onclick="nextQuestion()">Next</button>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="page">
+<div id="certificate" style="border:3px solid #4CAF50; padding:20px; border-radius:15px;">
+  <h2>Brain Test Result</h2>
+  <h3 id="finalResult"></h3>
+  <p id="score"></p>
+</div>
+
+<canvas id="chart"></canvas>
+
+<br>
+<button onclick="window.print()">Download Certificate</button>
+</div>
+
+<script>
+ const questions = [
+  ["It's fun to taking risks.<br> मला धोका पत्करायला आवडतो..", "I have fun without taking risks.<br> मला धोका पत्करायला आवडत नाही."],
+  ["I look for new ways to do old jobs.<br>मला जुनी कामं नवीन पद्धतीने करायला आवडतात.", "When one way works well, i don't change it .<br>जर एका पद्धतीने कामं होत असेल तर मी ती पद्धत बदलत नाही"],
+  ["I being many jobs that i never finish.<br>माझी बरीचशी कामं पूर्ण होत नाहीत.", "I finish a job before starting a new one.<br>नवीन काम सुरु करण्याआधी आधीचे काम मी पूर्ण करतो."],
+  ["I am not very imaginative in my work.<br>मी माझ्या कामात फारसा कल्पक नाही.", "I use my imaginatuin in evertthing I do.<br>मी प्रत्येक गोष्टीत माझी कल्पनाशक्ती वापरतो."],
+  ["I can analyze what is going to happen next.<br>पुढे काय होणार आहे याचे मी विश्लेषण करु शकतो.", "I can sense what is going to happen next.<br>पुढे काय होणार हे मला जाणवत असतं / अंदाजं बांधू शकतो."],
+  ["I try to find the one best way to solve a problem.<br>मी एखादा प्रश्न किंवा समस्या सोडवण्याचा उत्तम मार्ग शोधण्याचा प्रयत्न करतो.", "I try to find different answers to problem.<br>मी समस्येची वेगवेगळी उत्तरे शोधण्याचा प्रयत्न करतो."],
+  ["My thinking is like pictures going through my head.<br>मी चित्ररुपाने विचार करतो.", "My thinking is like words going through my head.<br>मी शाब्दिक विचार करतो."],
+  ["I agree with new ideas before other peaple do.<br>मी इतर लोकांच्या आधी नवीन संकल्पना मान्य करतो.", "I question new ideas more than other people do.<br>इतर लोकांपेक्षा मी नवीन संकल्पनांबाबत प्रश्न किंवा शंका उपस्थित करतो/करते."],
+  ["Other people don't understand how I organize things.<br>माझ्या कामातील सुसूत्रता लोकांना दिसत नाही.", "Other people think I organize well.<br>माझ्या कामातील सुसूत्रपणा दिसून येते"],
+  ["I have good self-discipline.<br>मी स्वयंशिस्तीचा आहे.", "I usually act on my feelings.<br>मी भावनेनुसार वागतो."],
+  ["I plan time for doing my work.<br>मी माझ्या कामाच्या वेळेचे नियोजन करतो.", "I don't think about the time when I work.<br>मी काम करताना वेळेचा विचार करत नाही."],
+  ["With a hard decision , I choose what I know is right.<br>कठीण निर्णय घेताना, मी जे बरोबर आहे असे मला माहित असते, ते निवडतो.", "With a hard decision , I choose what I feel is right.<br>कठीण निर्णय घेताना मी जे माझ्या मनाला / भावनेला पटतं ते निवडतो."],
+  ["I do easy thing first and important things later.<br>मी सोप्या गोष्टी आधी आणि महत्वाच्या गोष्टी नंतर करतो.", "I do the important things first and easy thing later.<br>मी महत्वाच्या गोष्टी प्रथम करतो आणि सोप्या गोष्टी नंतर करतो."],
+  ["Sometimes in a new situation, I have too many ideas.<br>नवीन परिस्थितीत काही वेळेस मला खूप कल्पना सुचतात.", "Sometimes in a new situation, I don't have any ideas.<br>नवीन परिस्थितीत काही वेळेस मला कल्पना सुचत नाही."],
+  ["I have to have a lot of change and variety in my life.<br>मला आयुष्यात बदल आणि विविधता हवी असते", "I have to have an orderly and well-planned life.<br>मला नियमबद्ध आणि नियोजनबद्ध आयुष्यच आवडते."],
+  ["I know I am right , because I have good reasons.<br>मी बरोबर आहे, हे मला माहित असतं. कारण त्याचे कारणं मला माहित असतं.", "I know I am right even without good reasons.<br>कारण माहित नसले तरी मी बरोबर आहे हे मला माहित असतं"],
+  ["I spread my work evenly over the time I have.<br>माझे काम मी माझ्या वेळेत विभागून घेतो.", "I prefer to do my work at the last minute.<br>मी शेवटच्या मिनिटाला काम करण्यास प्राधान्य देतो."],
+  ["I keep everything in particular place.<br>मी प्रत्येक गोष्ट एका ठराविक ठिकाणी ठेवतो.", "Where I keep things depends on what I am doing.<br>मी काय करतो आहे यावर मी वस्तू कुठे ठेवतो हे अवलंबून असते."],
+  ["I have to make my own plans.<br>मी माझ्या योजना स्वतः करतो.", "I can follow anyone's plans.<br>मी कोणाच्याही योजनेप्रमाणे काम करु शकतो."],
+  ["I am very flexible and unpredictable person.<br>मी लवचिक व बेभरवशाचा आहे.", "I am a consistent and stable person.<br>मी स्थिर आणि गुणवत्तेत सातत्य राखणारा आहे."],
+  ["With a new task, I want to find my own way of doing it.<br>नवीन काम मी माझ्या पद्धतीने करतो.","With a new task, I want to be told the best way to do it.<br>नवीन काम कोणत्या उत्तम तऱ्हेने करायचे ते मला सांगावं लागतं."]
+
+];
+let index=0,totalA=0,totalB=0,selectedAnswer="",userName="";
+
+function nextPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+}
+
+function startTest(){
+  userName=document.getElementById("username").value;
+  if(userName==""){ alert("Enter name"); return; }
+  index=0; totalA=0; totalB=0;
+  nextPage(3);
+  loadQuestion();
+}
+
+function selectOption(val){
+  selectedAnswer=val;
+  document.getElementById("cardA").classList.remove("selected");
+  document.getElementById("cardB").classList.remove("selected");
+  document.getElementById("card"+val).classList.add("selected");
+}
+
+function loadQuestion(){
+  document.getElementById("qTitle").innerText="Question "+(index+1)+" / "+questions.length;
+  document.getElementById("optA").innerHTML=questions[index][0];
+  document.getElementById("optB").innerHTML=questions[index][1];
+  selectedAnswer="";
+
+  let progress=(index/questions.length)*100;
+  document.getElementById("progressBar").style.width=progress+"%";
+  document.getElementById("progressText").innerText=Math.round(progress)+"% Completed";
+}
+
+function nextQuestion(){
+  if(selectedAnswer==""){ alert("Select answer"); return; }
+  if(selectedAnswer=="A") totalA++; else totalB++;
+  index++;
+  if(index<questions.length) loadQuestion(); else showResult();
+}
+
+function showResult(){
+
+
+  nextPage(4);
+  let score = totalA;
+let brain = "";
+if(score <= 2) brain = "Strong Left Brain. अति प्रबळ डावा मेंदू";
+else if(score <= 4) brain = "Moderate Left Brain. डावा मेंदू";
+else if(score <= 6) brain = "Middle Brain. समतोल डावा व उजवा मेंदू";
+else brain = "Strong Right Brain. अति प्रबळ उजवा मेंदू";
+  
+
+  document.getElementById("finalResult").innerText=userName+" : "+brain;
+  document.getElementById("score").innerText="A: "+totalA+" | B: "+totalB;
+
+  new Chart(document.getElementById("chart"), {
+    type:'pie',
+    data:{
+      labels:['A','B'],
+      datasets:[{
+        data:[totalA,totalB],
+        backgroundColor:['#4CAF50','#2196F3']
+      }]
+    },
+    options:{responsive:false}
+  });
+}
+</script>
+
+</body>
+</html>
